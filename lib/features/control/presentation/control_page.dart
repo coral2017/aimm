@@ -61,8 +61,13 @@ class _ControlPageState extends State<ControlPage> with WidgetsBindingObserver {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final double availableHeight = constraints.maxHeight;
-            final double extraSpace = (availableHeight - 676.0).clamp(0.0, 160.0);
-            final double t = (extraSpace / 110.0).clamp(0.0, 1.0);
+            final double extraSpace = (availableHeight - 676.0).clamp(0.0, 140.0);
+            final double t = (extraSpace / 140.0).clamp(0.0, 1.0);
+
+            // Capped gaps so cards stay cohesive even on ultra-tall viewports
+            final double topToCardGap = 4.0 + 4.0 * t;
+            final double cardGap = 2.0 + 8.0 * t;
+            final double bottomGap = 8.0 + 6.0 * t;
 
             return CustomScrollView(
               physics: const BouncingScrollPhysics(),
@@ -134,23 +139,21 @@ class _ControlPageState extends State<ControlPage> with WidgetsBindingObserver {
                         ),
                       ),
 
-                      const SizedBox(height: 2),
-                      const Spacer(),
+                      SizedBox(height: topToCardGap),
 
                       // Card 1: Combined Top Status & 4-Metric Bar Card (Figma 0:810 / 18:591)
                       StatusMetricCard(
-                        waterBarHeight: 68.0 + 16.0 * t,
-                        verticalPadding: 10.0 + 4.0 * t,
-                        topToBarsGap: 12.0 + 4.0 * t,
+                        waterBarHeight: 68.0 + 24.0 * t,
+                        verticalPadding: 10.0 + 6.0 * t,
+                        topToBarsGap: 12.0 + 6.0 * t,
                       ),
 
-                      const SizedBox(height: 2),
-                      const Spacer(),
+                      SizedBox(height: cardGap),
 
                       // Card 2: Center Circular Mode Dial (Beauty Hub) (Figma 0:810 / 18:591)
                       CircularModeDial(
-                        verticalPaddingExtra: 4.0 * t,
-                        dialVerticalGapExtra: 14.0 * t,
+                        verticalPaddingExtra: 10.0 * t,
+                        dialVerticalGapExtra: 26.0 * t,
                         onSaveTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(builder: (_) => const SavedModesPage()),
@@ -169,13 +172,12 @@ class _ControlPageState extends State<ControlPage> with WidgetsBindingObserver {
                         },
                       ),
 
-                      const SizedBox(height: 2),
-                      const Spacer(),
+                      SizedBox(height: cardGap),
 
                       // Card 3: Intensity Level Slider Card (Figma 0:811)
                       IntensitySlider(
-                        verticalPadding: 12.0 + 4.0 * t,
-                        titleToSliderGap: 10.0 + 4.0 * t,
+                        verticalPadding: 12.0 + 6.0 * t,
+                        titleToSliderGap: 10.0 + 6.0 * t,
                         onNotConnectedTap: () {
                           AppToast.showGoldenToast(
                             context,
@@ -196,7 +198,7 @@ class _ControlPageState extends State<ControlPage> with WidgetsBindingObserver {
                         },
                       ),
 
-                      const SizedBox(height: 10),
+                      SizedBox(height: bottomGap),
                     ],
                   ),
                 ),
