@@ -58,122 +58,151 @@ class _ControlPageState extends State<ControlPage> with WidgetsBindingObserver {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 6),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final double availableHeight = constraints.maxHeight;
+            final double extraSpace = (availableHeight - 676.0).clamp(0.0, 160.0);
+            final double t = (extraSpace / 110.0).clamp(0.0, 1.0);
 
-              // Top Bar: App Title & Analysis Report Navigation Link (Figma 0:810)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 2.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // App Title
-                    Text(
-                      context.tr('appTitle'),
-                      style: const TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
+            return CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 6),
 
-                    // Analysis Report Navigation Button
-                    InkWell(
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const AnalysisReportPage(),
-                          ),
-                        );
-                      },
-                      borderRadius: BorderRadius.circular(16),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                      // Top Bar: App Title & Analysis Report Navigation Link (Figma 0:810)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 2.0),
                         child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Text(
-                              context.tr('analysisReport'),
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.textSecondary,
+                            // App Title
+                            Flexible(
+                              child: Text(
+                                context.tr('appTitle'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                  letterSpacing: -0.5,
+                                ),
                               ),
                             ),
-                            const SizedBox(width: 3),
-                            const Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 11,
-                              color: AppColors.textSecondary,
+                            const SizedBox(width: 8),
+
+                            // Analysis Report Navigation Button
+                            InkWell(
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const AnalysisReportPage(),
+                                  ),
+                                );
+                              },
+                              borderRadius: BorderRadius.circular(16),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      context.tr('analysisReport'),
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 3),
+                                    const Icon(
+                                      Icons.arrow_forward_ios_rounded,
+                                      size: 11,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                  ],
+
+                      const SizedBox(height: 2),
+                      const Spacer(),
+
+                      // Card 1: Combined Top Status & 4-Metric Bar Card (Figma 0:810 / 18:591)
+                      StatusMetricCard(
+                        waterBarHeight: 68.0 + 16.0 * t,
+                        verticalPadding: 10.0 + 4.0 * t,
+                        topToBarsGap: 12.0 + 4.0 * t,
+                      ),
+
+                      const SizedBox(height: 2),
+                      const Spacer(),
+
+                      // Card 2: Center Circular Mode Dial (Beauty Hub) (Figma 0:810 / 18:591)
+                      CircularModeDial(
+                        verticalPaddingExtra: 4.0 * t,
+                        dialVerticalGapExtra: 14.0 * t,
+                        onSaveTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const SavedModesPage()),
+                          );
+                        },
+                        onCombinationTap: () {
+                          final controller = context.read<MaskController>();
+                          if (!controller.isConnected) {
+                            AppToast.showGoldenToast(
+                              context,
+                              context.tr('deviceNotConnected'),
+                            );
+                            return;
+                          }
+                          controller.switchToCombinationMode();
+                        },
+                      ),
+
+                      const SizedBox(height: 2),
+                      const Spacer(),
+
+                      // Card 3: Intensity Level Slider Card (Figma 0:811)
+                      IntensitySlider(
+                        verticalPadding: 12.0 + 4.0 * t,
+                        titleToSliderGap: 10.0 + 4.0 * t,
+                        onNotConnectedTap: () {
+                          AppToast.showGoldenToast(
+                            context,
+                            context.tr('deviceNotConnected'),
+                          );
+                        },
+                        onBlockedTap: () {
+                          AppToast.showGoldenToast(
+                            context,
+                            context.tr('mustStartBeforeAdjust'),
+                          );
+                        },
+                        onHighIntensityRequested: (targetGear) async {
+                          final confirmed = await HighIntensityDialog.show(context);
+                          if (confirmed == true && context.mounted) {
+                            context.read<MaskController>().setGear(targetGear);
+                          }
+                        },
+                      ),
+
+                      const SizedBox(height: 10),
+                    ],
+                  ),
                 ),
-              ),
-
-              const SizedBox(height: 2),
-
-              // Card 1: Combined Top Status & 4-Metric Bar Card (Figma 0:810 / 18:591)
-              const StatusMetricCard(),
-
-              const SizedBox(height: 2),
-
-              // Card 2: Center Circular Mode Dial (Beauty Hub) (Figma 0:810 / 18:591)
-              CircularModeDial(
-                onSaveTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const SavedModesPage()),
-                  );
-                },
-                onCombinationTap: () {
-                  final controller = context.read<MaskController>();
-                  if (!controller.isConnected) {
-                    AppToast.showGoldenToast(
-                      context,
-                      context.tr('deviceNotConnected'),
-                    );
-                    return;
-                  }
-                  controller.switchToCombinationMode();
-                },
-              ),
-
-              const SizedBox(height: 2),
-
-              // Card 3: Intensity Level Slider Card (Figma 0:811)
-              IntensitySlider(
-                onNotConnectedTap: () {
-                  AppToast.showGoldenToast(
-                    context,
-                    context.tr('deviceNotConnected'),
-                  );
-                },
-                onBlockedTap: () {
-                  AppToast.showGoldenToast(
-                    context,
-                    context.tr('mustStartBeforeAdjust'),
-                  );
-                },
-                onHighIntensityRequested: (targetGear) async {
-                  final confirmed = await HighIntensityDialog.show(context);
-                  if (confirmed == true && context.mounted) {
-                    context.read<MaskController>().setGear(targetGear);
-                  }
-                },
-              ),
-
-              const SizedBox(height: 8),
-            ],
-          ),
+              ],
+            );
+          },
         ),
       ),
     );

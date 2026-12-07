@@ -8,7 +8,16 @@ import '../../providers/mask_controller.dart';
 import 'skin_water_bar.dart';
 
 class StatusMetricCard extends StatelessWidget {
-  const StatusMetricCard({super.key});
+  final double waterBarHeight;
+  final double verticalPadding;
+  final double topToBarsGap;
+
+  const StatusMetricCard({
+    super.key,
+    this.waterBarHeight = 68.0,
+    this.verticalPadding = 10.0,
+    this.topToBarsGap = 12.0,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +27,7 @@ class StatusMetricCard extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      padding: EdgeInsets.fromLTRB(14, verticalPadding, 14, verticalPadding),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
@@ -200,7 +209,7 @@ class StatusMetricCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 12),
+          SizedBox(height: topToBarsGap),
 
           // 4 Vertical Metric Water Bars with Liquid Wave & Subtle Depth Shadow
           Row(
@@ -210,21 +219,25 @@ class StatusMetricCard extends StatelessWidget {
                 label: context.tr('smoothness'),
                 progress: metrics.smoothness,
                 isAnimating: controller.isRunning,
+                height: waterBarHeight,
               ),
               SkinWaterBar(
                 label: context.tr('hydration'),
                 progress: metrics.hydration,
                 isAnimating: controller.isRunning,
+                height: waterBarHeight,
               ),
               SkinWaterBar(
                 label: context.tr('youthfulness'),
                 progress: metrics.youthfulness,
                 isAnimating: controller.isRunning,
+                height: waterBarHeight,
               ),
               SkinWaterBar(
                 label: context.tr('skinTone'),
                 progress: metrics.skinTone,
                 isAnimating: controller.isRunning,
+                height: waterBarHeight,
               ),
             ],
           ),

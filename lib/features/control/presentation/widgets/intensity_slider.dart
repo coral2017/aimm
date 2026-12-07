@@ -8,12 +8,16 @@ class IntensitySlider extends StatefulWidget {
   final Function(int targetGear) onHighIntensityRequested;
   final VoidCallback onBlockedTap;
   final VoidCallback? onNotConnectedTap;
+  final double verticalPadding;
+  final double titleToSliderGap;
 
   const IntensitySlider({
     super.key,
     required this.onHighIntensityRequested,
     required this.onBlockedTap,
     this.onNotConnectedTap,
+    this.verticalPadding = 12.0,
+    this.titleToSliderGap = 10.0,
   });
 
   @override
@@ -34,7 +38,7 @@ class _IntensitySliderState extends State<IntensitySlider> {
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: widget.verticalPadding),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(22),
@@ -73,7 +77,7 @@ class _IntensitySliderState extends State<IntensitySlider> {
             ],
           ),
 
-          const SizedBox(height: 10),
+          SizedBox(height: widget.titleToSliderGap),
 
           // Bottom Control Row: [-] [Slider] [+]
           Row(

@@ -12,11 +12,15 @@ import '../../../../core/widgets/app_feedback.dart';
 class CircularModeDial extends StatefulWidget {
   final VoidCallback onSaveTap;
   final VoidCallback onCombinationTap;
+  final double verticalPaddingExtra;
+  final double dialVerticalGapExtra;
 
   const CircularModeDial({
     super.key,
     required this.onSaveTap,
     required this.onCombinationTap,
+    this.verticalPaddingExtra = 0.0,
+    this.dialVerticalGapExtra = 0.0,
   });
 
   @override
@@ -70,7 +74,12 @@ class _CircularModeDialState extends State<CircularModeDial>
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+      padding: EdgeInsets.fromLTRB(
+        12,
+        10 + widget.verticalPaddingExtra,
+        12,
+        8 + widget.verticalPaddingExtra,
+      ),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
@@ -104,7 +113,7 @@ class _CircularModeDialState extends State<CircularModeDial>
             ),
           ),
 
-          const SizedBox(height: 4),
+          SizedBox(height: 4 + widget.dialVerticalGapExtra * 0.4),
 
           // Central Circular Mode Selector (Figma 0:810 / 18:591 - Spanning edge-to-edge)
           Center(
@@ -171,7 +180,7 @@ class _CircularModeDialState extends State<CircularModeDial>
             ),
           ),
 
-          const SizedBox(height: 12),
+          SizedBox(height: 12 + widget.dialVerticalGapExtra * 0.6),
 
           // Bottom Action Row: save & Combination (Compact Capsule Pills with comfortable clearance)
           Padding(
@@ -180,74 +189,83 @@ class _CircularModeDialState extends State<CircularModeDial>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 // Save Button (Figma 0:37 编组 13备份 - 紧凑胶囊形态)
-                InkWell(
-                  onTap: widget.onSaveTap,
-                  borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: AppColors.capsuleBackground,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.capsuleBorder, width: 0.8),
-                    ),
-                    child: Text(
-                      context.tr('save'),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textSecondary,
+                Flexible(
+                  child: InkWell(
+                    onTap: widget.onSaveTap,
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: AppColors.capsuleBackground,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.capsuleBorder, width: 0.8),
+                      ),
+                      child: Text(
+                        context.tr('save'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
                   ),
                 ),
 
+                const SizedBox(width: 8),
+
                 // Combination / Multi-Therapy Button (对齐6个标准模式的高级流金微透与光晕风格)
-                InkWell(
-                  onTap: widget.onCombinationTap,
-                  borderRadius: BorderRadius.circular(16),
-                  child: AnimatedBuilder(
-                    animation: _breathingAnimation,
-                    builder: (context, child) {
-                      final double breath =
-                          (isRunning && controller.isCombinationActive) ? _breathingAnimation.value : 1.0;
-                      return Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: controller.isCombinationActive
-                              ? AppColors.primary.withValues(alpha: 0.16 * breath)
-                              : AppColors.capsuleBackground,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
+                Flexible(
+                  child: InkWell(
+                    onTap: widget.onCombinationTap,
+                    borderRadius: BorderRadius.circular(16),
+                    child: AnimatedBuilder(
+                      animation: _breathingAnimation,
+                      builder: (context, child) {
+                        final double breath =
+                            (isRunning && controller.isCombinationActive) ? _breathingAnimation.value : 1.0;
+                        return Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                          decoration: BoxDecoration(
                             color: controller.isCombinationActive
-                                ? AppColors.primary
-                                : AppColors.capsuleBorder,
-                            width: controller.isCombinationActive ? 1.0 : 0.8,
+                                ? AppColors.primary.withValues(alpha: 0.16 * breath)
+                                : AppColors.capsuleBackground,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: controller.isCombinationActive
+                                  ? AppColors.primary
+                                  : AppColors.capsuleBorder,
+                              width: controller.isCombinationActive ? 1.0 : 0.8,
+                            ),
+                            boxShadow: controller.isCombinationActive
+                                ? [
+                                    BoxShadow(
+                                      color: AppColors.primary.withValues(alpha: (isRunning ? 0.45 : 0.22) * breath),
+                                      blurRadius: (isRunning ? 14 : 8) * breath,
+                                      spreadRadius: (isRunning ? 2.0 : 1.0) * breath,
+                                    ),
+                                  ]
+                                : null,
                           ),
-                          boxShadow: controller.isCombinationActive
-                              ? [
-                                  BoxShadow(
-                                    color: AppColors.primary.withValues(alpha: (isRunning ? 0.45 : 0.22) * breath),
-                                    blurRadius: (isRunning ? 14 : 8) * breath,
-                                    spreadRadius: (isRunning ? 2.0 : 1.0) * breath,
-                                  ),
-                                ]
-                              : null,
-                        ),
-                        child: Text(
-                          context.tr('combination'),
-                          maxLines: 1,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: controller.isCombinationActive
-                                ? FontWeight.w600
-                                : FontWeight.w500,
-                            color: controller.isCombinationActive
-                                ? AppColors.primary
-                                : AppColors.textSecondary,
+                          child: Text(
+                            context.tr('combination'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: controller.isCombinationActive
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              color: controller.isCombinationActive
+                                  ? AppColors.primary
+                                  : AppColors.textSecondary,
+                            ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
               ],
