@@ -136,8 +136,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Tap on 帮助中心
-      final helpCenterItem = find.text('帮助中心');
+      // Tap on 使用说明
+      final helpCenterItem = find.text('使用说明');
       expect(helpCenterItem, findsOneWidget);
 
       await tester.tap(helpCenterItem);

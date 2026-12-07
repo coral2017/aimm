@@ -81,7 +81,7 @@ class SavedModesPage extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    Icons.bookmark_border_rounded,
+                    Icons.favorite_border_rounded,
                     size: 54,
                     color: AppColors.textSecondary.withValues(alpha: 0.4),
                   ),
@@ -190,7 +190,10 @@ class SavedModesPage extends StatelessWidget {
                               size: 20,
                               color: AppColors.textSecondary,
                             ),
-                            onPressed: () => controller.deletePreset(preset.id),
+                            onPressed: () {
+                              controller.deletePreset(preset.id);
+                              AppToast.showSuccess(context, context.tr('presetRemovedToast'));
+                            },
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
                           ),

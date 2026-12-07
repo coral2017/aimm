@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_feedback.dart';
 import '../../providers/mask_controller.dart';
 import 'beauty_hub_icons.dart';
 import 'save_mode_dialog.dart';
@@ -55,7 +56,7 @@ class SavedModesSheet extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.bookmark_rounded, color: AppColors.primary, size: 22),
+                      const Icon(Icons.favorite_rounded, color: AppColors.primary, size: 22),
                       const SizedBox(width: 8),
                       Text(
                         context.tr('savedModes'),
@@ -106,7 +107,7 @@ class SavedModesSheet extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            Icons.bookmark_border_rounded,
+                            Icons.favorite_border_rounded,
                             size: 48,
                             color: AppColors.textSecondary.withValues(alpha: 0.5),
                           ),
@@ -241,7 +242,10 @@ class SavedModesSheet extends StatelessWidget {
                                       size: 20,
                                       color: AppColors.textSecondary,
                                     ),
-                                    onPressed: () => controller.deletePreset(preset.id),
+                                    onPressed: () {
+                                      controller.deletePreset(preset.id);
+                                      AppToast.showSuccess(context, context.tr('presetRemovedToast'));
+                                    },
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
                                   ),
