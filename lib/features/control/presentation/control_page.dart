@@ -67,7 +67,6 @@ class _ControlPageState extends State<ControlPage> with WidgetsBindingObserver {
             // Capped gaps so cards stay cohesive even on ultra-tall viewports
             final double topToCardGap = 4.0 + 4.0 * t;
             final double cardGap = 2.0 + 8.0 * t;
-            final double bottomGap = 8.0 + 6.0 * t;
 
             return CustomScrollView(
               physics: const BouncingScrollPhysics(),
@@ -198,7 +197,8 @@ class _ControlPageState extends State<ControlPage> with WidgetsBindingObserver {
                         },
                       ),
 
-                      SizedBox(height: bottomGap),
+                      // Fixed comfortable clearance between bottom card and bottom nav bar (12 + 4 card margin = 16pt)
+                      const SizedBox(height: 12),
                     ],
                   ),
                 ),
