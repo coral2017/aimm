@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:aimm/core/ble/ble_device_info.dart';
+import 'package:aimm/core/ble/ble_manager.dart';
 import 'package:aimm/core/ble/ble_protocol.dart';
 import 'package:aimm/core/storage/report_storage_service.dart';
 import 'package:aimm/features/control/models/mask_mode.dart';
@@ -236,6 +237,50 @@ void main() {
       expect(alerts.contains('treatmentCompleteAlert'), isFalse);
 
       await alertSub.cancel();
+      controller.dispose();
+    });
+
+    test('Power-off disconnect archives valid session and resets water bars for next connection', () async {
+      final controller = MaskController();
+      const testDevice = BleDeviceInfo(id: 'TEST-DEV-PWR', name: 'AIMO Mask');
+      await controller.connect(testDevice);
+
+      // 1. Start treatment and simulate 120s elapsed (valid >= 60s) + water bar growth
+      await controller.setMode(MaskModeType.firming);
+      await controller.togglePower();
+      expect(controller.isRunning, isTrue);
+      expect(controller.skinMetrics.smoothness, closeTo(SkinMetricData.initialBaseline.smoothness, 0.001));
+
+      controller.simulateSessionSecondsForTesting(120);
+      await Future.delayed(const Duration(milliseconds: 1100));
+      expect(controller.skinMetrics.smoothness, greaterThan(SkinMetricData.initialBaseline.smoothness));
+
+      // 2. Simulate device power-off (unexpected BLE disconnect without unbinding)
+      await BleManager.instance.disconnect();
+      await Future.delayed(const Duration(milliseconds: 50));
+
+      expect(controller.isConnected, isFalse);
+      expect(controller.isRunning, isFalse);
+      expect(controller.skinMetrics.isEmpty, isTrue);
+
+      // Previous session must have been archived instead of lost!
+      final reports = await ReportStorageService.instance.getReports();
+      expect(reports.length, 1);
+      expect(reports.first.isCompleted, isFalse);
+      expect(reports.first.actualDurationSeconds, greaterThanOrEqualTo(120));
+
+      // 3. Power back on, reconnect, select mode, and start fresh treatment
+      await controller.connect(testDevice);
+      expect(controller.skinMetrics.isEmpty, isTrue);
+
+      await controller.setMode(MaskModeType.rejuvenating);
+      await controller.togglePower();
+      expect(controller.isRunning, isTrue);
+      expect(controller.remainingSecondsTotal, equals(720));
+      // Water bars must start fresh from initialBaseline, NOT accumulated from previous power-off session!
+      expect(controller.skinMetrics.smoothness, closeTo(SkinMetricData.initialBaseline.smoothness, 0.001));
+      expect(controller.skinMetrics.hydration, closeTo(SkinMetricData.initialBaseline.hydration, 0.001));
+
       controller.dispose();
     });
   });

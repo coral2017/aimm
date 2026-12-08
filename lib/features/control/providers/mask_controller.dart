@@ -208,12 +208,13 @@ class MaskController extends ChangeNotifier {
         stopAutoReconnect();
         _dispatchedBleGear = null;
         _lastHeartbeatTime = DateTime.now();
-        // Reset to initial clean state on connection: No mode selected, Gear 1, Stopped, 12:00
+        // Reset to initial clean state on connection: No mode selected, Gear 1, Stopped, 12:00, Empty bars
         _selectedMode = null;
         _isCombinationActive = false;
         _currentGear = 1;
         _isPowerOn = false;
         _remainingSecondsTotal = totalTreatmentSeconds;
+        _skinMetrics = SkinMetricData.empty;
         _stopCountdown();
 
         if (_activeDevice != null) {
@@ -222,9 +223,17 @@ class MaskController extends ChangeNotifier {
         }
       } else if (state == BleConnectionState.disconnected) {
         final wasRunningOrConnected = oldState == BleConnectionState.connected;
+        // Archive valid ongoing session (>= 60s) before resetting mode/metrics state
+        if (_sessionStartTime != null) {
+          unawaited(_finalizeAndSaveSession(isCompleted: false));
+        }
         _dispatchedBleGear = null;
         _isPowerOn = false;
         _isCombinationActive = false;
+        _selectedMode = null;
+        _currentGear = 1;
+        _remainingSecondsTotal = totalTreatmentSeconds;
+        _skinMetrics = SkinMetricData.empty;
         _stopCountdown();
 
         // If connection dropped unexpectedly, alert user
@@ -918,9 +927,9 @@ class MaskController extends ChangeNotifier {
     );
 
     _latestReport = report;
+    _resetSession();
     await ReportStorageService.instance.saveReport(report);
     debugPrint('📊 [护肤报告归档] 成功生成并持久化护肤记录: ${report.formattedDuration}, 得分: ${report.score}, 模式: ${report.modeKey}, 完整完成: $isCompleted');
-    _resetSession();
   }
 
   void _resetSession() {
