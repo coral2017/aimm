@@ -253,6 +253,47 @@ void main() {
         IntensityConfig.globalOffset = 0; // Restore default
       }
     });
+
+    test('Wakelock enables only while running and disables on pause, disconnect, and dispose', () async {
+      final List<bool> wakelockEvents = [];
+      final controller = MaskController(
+        wakelockToggle: (enable) async {
+          wakelockEvents.add(enable);
+        },
+      );
+      const testDevice = BleDeviceInfo(id: 'TEST-MAC-WAKE', name: 'Mask-Wake');
+      await controller.connect(testDevice);
+      controller.setMode(MaskModeType.firming);
+      expect(wakelockEvents, isEmpty);
+
+      // Start treatment -> wakelock ON
+      await controller.togglePower();
+      expect(controller.isRunning, isTrue);
+      expect(wakelockEvents, equals([true]));
+
+      // Adjust gear while running -> no redundant wakelock calls
+      await controller.setGear(3);
+      expect(wakelockEvents, equals([true]));
+
+      // Pause treatment -> wakelock OFF
+      await controller.togglePower();
+      expect(controller.isRunning, isFalse);
+      expect(wakelockEvents, equals([true, false]));
+
+      // Restart then disconnect -> wakelock ON then OFF
+      await controller.togglePower();
+      expect(wakelockEvents, equals([true, false, true]));
+      await controller.disconnect();
+      expect(wakelockEvents, equals([true, false, true, false]));
+
+      // Reconnect, start, and dispose -> wakelock ON then OFF
+      await controller.connect(testDevice);
+      controller.setMode(MaskModeType.firming);
+      await controller.togglePower();
+      expect(wakelockEvents, equals([true, false, true, false, true]));
+      controller.dispose();
+      expect(wakelockEvents, equals([true, false, true, false, true, false]));
+    });
   });
 }
 

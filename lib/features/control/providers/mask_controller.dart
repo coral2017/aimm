@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../../core/ble/ble_device_info.dart';
 import '../../../core/ble/ble_manager.dart';
 import '../../../core/ble/ble_protocol.dart';
@@ -122,9 +123,14 @@ class MaskController extends ChangeNotifier {
   @visibleForTesting
   int get sessionAccumulatedSeconds => _sessionAccumulatedSeconds;
 
+  bool _wakelockEnabled = false;
+  final Future<void> Function(bool enable)? _wakelockToggleOverride;
+
   final List<SavedModePreset> _savedPresets = [];
 
-  MaskController() {
+  MaskController({
+    Future<void> Function(bool enable)? wakelockToggle,
+  }) : _wakelockToggleOverride = wakelockToggle {
     _initBleListeners();
     _startHeartbeatWatchdog();
     _loadBoundDeviceAndAutoConnect();
@@ -937,8 +943,25 @@ class MaskController extends ChangeNotifier {
 
 
 
+  void _syncWakelock({bool forceDisable = false}) {
+    final bool shouldKeepAwake = !forceDisable && isRunning;
+    if (_wakelockEnabled == shouldKeepAwake) return;
+    _wakelockEnabled = shouldKeepAwake;
+
+    final toggleFn = _wakelockToggleOverride ??
+        (bool enable) => WakelockPlus.toggle(enable: enable);
+    unawaited(toggleFn(shouldKeepAwake).catchError((_) {}));
+  }
+
+  @override
+  void notifyListeners() {
+    _syncWakelock();
+    super.notifyListeners();
+  }
+
   @override
   void dispose() {
+    _syncWakelock(forceDisable: true);
     stopAutoReconnect();
     _scanResultsSub?.cancel();
     _connSub?.cancel();
