@@ -64,9 +64,16 @@ class _ControlPageState extends State<ControlPage> with WidgetsBindingObserver {
             final double extraSpace = (availableHeight - 676.0).clamp(0.0, 140.0);
             final double t = (extraSpace / 140.0).clamp(0.0, 1.0);
 
+            // Compact downward scaling for shorter screens (e.g. iPhone Duo outer display)
+            final double compactSpace = (676.0 - availableHeight).clamp(0.0, 90.0);
+            final double compactT = (compactSpace / 90.0).clamp(0.0, 1.0);
+
             // Capped gaps so cards stay cohesive even on ultra-tall viewports
-            final double topToCardGap = 4.0 + 4.0 * t;
-            final double cardGap = 2.0 + 8.0 * t;
+            final double topGap = 6.0 - 4.0 * compactT;
+            final double topToCardGap = (4.0 + 4.0 * t - 3.0 * compactT).clamp(1.0, 8.0);
+            final double cardGap = (2.0 + 8.0 * t - 2.0 * compactT).clamp(0.0, 10.0);
+            final double bottomGap = 12.0 - 6.0 * compactT;
+            final double cardVerticalMargin = 4.0 - 1.5 * compactT;
 
             return CustomScrollView(
               physics: const BouncingScrollPhysics(),
@@ -76,7 +83,7 @@ class _ControlPageState extends State<ControlPage> with WidgetsBindingObserver {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 6),
+                      SizedBox(height: topGap),
 
                       // Top Bar: App Title & Analysis Report Navigation Link (Figma 0:810)
                       Padding(
@@ -142,17 +149,20 @@ class _ControlPageState extends State<ControlPage> with WidgetsBindingObserver {
 
                       // Card 1: Combined Top Status & 4-Metric Bar Card (Figma 0:810 / 18:591)
                       StatusMetricCard(
-                        waterBarHeight: 68.0 + 24.0 * t,
-                        verticalPadding: 10.0 + 6.0 * t,
-                        topToBarsGap: 12.0 + 6.0 * t,
+                        waterBarHeight: 68.0 + 24.0 * t - 20.0 * compactT,
+                        verticalPadding: 10.0 + 6.0 * t - 4.0 * compactT,
+                        topToBarsGap: 12.0 + 6.0 * t - 6.0 * compactT,
+                        verticalMargin: cardVerticalMargin,
                       ),
 
                       SizedBox(height: cardGap),
 
                       // Card 2: Center Circular Mode Dial (Beauty Hub) (Figma 0:810 / 18:591)
                       CircularModeDial(
-                        verticalPaddingExtra: 10.0 * t,
-                        dialVerticalGapExtra: 26.0 * t,
+                        verticalPaddingExtra: 10.0 * t - 3.0 * compactT,
+                        dialVerticalGapExtra: 26.0 * t - 8.0 * compactT,
+                        dialScale: 1.0 - 0.16 * compactT,
+                        verticalMargin: cardVerticalMargin,
                         onSaveTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(builder: (_) => const SavedModesPage()),
@@ -175,8 +185,9 @@ class _ControlPageState extends State<ControlPage> with WidgetsBindingObserver {
 
                       // Card 3: Intensity Level Slider Card (Figma 0:811)
                       IntensitySlider(
-                        verticalPadding: 12.0 + 6.0 * t,
-                        titleToSliderGap: 10.0 + 6.0 * t,
+                        verticalPadding: 12.0 + 6.0 * t - 4.0 * compactT,
+                        titleToSliderGap: 10.0 + 6.0 * t - 4.0 * compactT,
+                        verticalMargin: cardVerticalMargin,
                         onNotConnectedTap: () {
                           AppToast.showGoldenToast(
                             context,
@@ -197,8 +208,8 @@ class _ControlPageState extends State<ControlPage> with WidgetsBindingObserver {
                         },
                       ),
 
-                      // Fixed comfortable clearance between bottom card and bottom nav bar (12 + 4 card margin = 16pt)
-                      const SizedBox(height: 12),
+                      // Fixed comfortable clearance between bottom card and bottom nav bar (12 + 4 card margin = 16pt on standard+)
+                      SizedBox(height: bottomGap),
                     ],
                   ),
                 ),

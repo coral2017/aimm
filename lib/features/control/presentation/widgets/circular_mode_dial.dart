@@ -14,6 +14,8 @@ class CircularModeDial extends StatefulWidget {
   final VoidCallback onCombinationTap;
   final double verticalPaddingExtra;
   final double dialVerticalGapExtra;
+  final double dialScale;
+  final double verticalMargin;
 
   const CircularModeDial({
     super.key,
@@ -21,6 +23,8 @@ class CircularModeDial extends StatefulWidget {
     required this.onCombinationTap,
     this.verticalPaddingExtra = 0.0,
     this.dialVerticalGapExtra = 0.0,
+    this.dialScale = 1.0,
+    this.verticalMargin = 4.0,
   });
 
   @override
@@ -73,7 +77,7 @@ class _CircularModeDialState extends State<CircularModeDial>
     }
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+      margin: EdgeInsets.symmetric(horizontal: 16.0, vertical: widget.verticalMargin),
       padding: EdgeInsets.fromLTRB(
         12,
         10 + widget.verticalPaddingExtra,
@@ -118,9 +122,14 @@ class _CircularModeDialState extends State<CircularModeDial>
           // Central Circular Mode Selector (Figma 0:810 / 18:591 - Spanning edge-to-edge)
           Center(
             child: SizedBox(
-              width: 328,
-              height: 268,
-              child: Stack(
+              width: 328 * widget.dialScale,
+              height: 268 * widget.dialScale,
+              child: FittedBox(
+                fit: BoxFit.contain,
+                child: SizedBox(
+                  width: 328,
+                  height: 268,
+                  child: Stack(
                 alignment: Alignment.center,
                 children: [
                   // Outer Faint Ring (Figma 0:863, diameter 244)
@@ -176,6 +185,8 @@ class _CircularModeDialState extends State<CircularModeDial>
                     ),
                   ),
                 ],
+                  ),
+                ),
               ),
             ),
           ),

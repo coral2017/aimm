@@ -11,12 +11,14 @@ class StatusMetricCard extends StatelessWidget {
   final double waterBarHeight;
   final double verticalPadding;
   final double topToBarsGap;
+  final double verticalMargin;
 
   const StatusMetricCard({
     super.key,
     this.waterBarHeight = 68.0,
     this.verticalPadding = 10.0,
     this.topToBarsGap = 12.0,
+    this.verticalMargin = 4.0,
   });
 
   @override
@@ -26,7 +28,7 @@ class StatusMetricCard extends StatelessWidget {
     final metrics = controller.skinMetrics;
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+      margin: EdgeInsets.symmetric(horizontal: 16.0, vertical: verticalMargin),
       padding: EdgeInsets.fromLTRB(14, verticalPadding, 14, verticalPadding),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,

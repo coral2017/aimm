@@ -10,6 +10,7 @@ class IntensitySlider extends StatefulWidget {
   final VoidCallback? onNotConnectedTap;
   final double verticalPadding;
   final double titleToSliderGap;
+  final double verticalMargin;
 
   const IntensitySlider({
     super.key,
@@ -18,6 +19,7 @@ class IntensitySlider extends StatefulWidget {
     this.onNotConnectedTap,
     this.verticalPadding = 12.0,
     this.titleToSliderGap = 10.0,
+    this.verticalMargin = 4.0,
   });
 
   @override
@@ -37,7 +39,7 @@ class _IntensitySliderState extends State<IntensitySlider> {
     final String gearDisplay = isConnected ? currentGear.toString().padLeft(2, '0') : '--';
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+      margin: EdgeInsets.symmetric(horizontal: 16.0, vertical: widget.verticalMargin),
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: widget.verticalPadding),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
